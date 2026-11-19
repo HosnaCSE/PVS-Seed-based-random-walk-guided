@@ -1,0 +1,131 @@
+name: PVS segmentation (five stages)
+on:
+  workflow_dispatch:
+    inputs:
+      frangi_mode:
+        description: "reuse uploaded Frangi (fast), or compute full-volume Frangi (slow)"
+        required: true
+        type: choice
+        default: reuse
+        options:
+          - reuse
+          - compute
+      slice_index:
+        description: "Zero-based index on second axis [:, y, :]"
+        required: true
+        default: '147'
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: pvs-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/stage.py validate --slice '${{ inputs.slice_index }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-1-validated-bg
+          path: results/
+          retention-days: 7
+  frangi:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python scripts/stage.py frangi --frangi-mode '${{ inputs.frangi_mode }}' --slice '${{ inputs.slice_index }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-2-frangi
+          path: results/
+          retention-days: 7
+  randomseed:
+    needs: frangi
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-2-frangi
+          path: results/
+      - run: python scripts/stage.py randomseed --slice '${{ inputs.slice_index }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-3-randomseed
+          path: results/
+          retention-days: 7
+  s3:
+    needs: randomseed
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-2-frangi
+          path: results/
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-3-randomseed
+          path: results/
+      - run: pip install -r requirements.txt
+      - run: python scripts/stage.py s3 --slice '${{ inputs.slice_index }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-4-s3
+          path: results/
+          retention-days: 7
+  visualize:
+    needs: s3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-2-frangi
+          path: results/
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-3-randomseed
+          path: results/
+      - uses: actions/download-artifact@v4
+        with:
+          name: stage-4-s3
+          path: results/
+      - run: pip install -r requirements.txt
+      - run: python scripts/stage.py visualize --slice '${{ inputs.slice_index }}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stage-5-slice-visualization
+          path: results/
+          retention-days: 7
