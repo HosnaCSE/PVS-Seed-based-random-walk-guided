@@ -1,7 +1,9 @@
-numpy
-scipy
-nibabel
-scikit-image
-matplotlib
-jupyter
-ipykernel
+# Tested with Python 3.13 (pipeline_model.py and sample_1-4.ipynb, all four cases)
+numpy==2.5.3
+scipy==1.18.1
+nibabel==5.5.0
+scikit-image==0.26.0
+matplotlib==3.11.2
+ipykernel==7.4.0
+nbconvert==7.18.0
+jupyter>=1.1
