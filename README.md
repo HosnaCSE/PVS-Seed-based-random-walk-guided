@@ -1,13 +1,13 @@
 # PVS segmentation on GitHub Actions
 
-This repository runs the supplied Frangi → RandomSeed → S3 rules pipeline in **five separate GitHub Actions jobs**, with downloadable intermediate results. No local Python installation is needed. It uses the uploaded **already-refined HSRM BG mask** as the ROI; it does not retrain or rerun learned BG refinement.
+This repository runs the supplied Frangi → RandomSeed → guided pipeline in **five separate GitHub Actions jobs**, with downloadable intermediate results. No local Python installation is needed. It uses the uploaded **already-refined HSRM BG mask** as the ROI; it does not retrain or rerun learned BG refinement.
 
 ## Upload and run in the browser
 
 1. Create a **private** GitHub repository. Confirm you have permission to upload the MRI and ground truth to GitHub. Private repositories are still stored on GitHub servers.
 2. Extract this ZIP. Upload **all contents of `PVS_GitHub_Actions/`**, including the hidden `.github/workflows/pvs.yml` folder, to the repository. GitHub's browser upload supports dragging folders/files. Keep the directory structure. Do not upload the outer ZIP alone.
 3. Open **Actions → PVS segmentation (five stages) → Run workflow**. Select `reuse` (recommended for initial testing) or `compute` (full 3D Frangi, potentially very slow). Keep slice `147`. Click **Run workflow**.
-4. Open the workflow run. The five jobs execute in order: **validate → frangi → randomseed → s3 → visualize**. Each job has its own logs and uploaded artifact.
+4. Open the workflow run. The five jobs execute in order: **validate → frangi → randomseed → refine → visualize**. Each job has its own logs and uploaded artifact.
 5. At the bottom of the completed workflow run, download `stage-5-slice-visualization` for the PNG, all 3D segmentation files, and `slice_metrics.json`. Other stage artifacts are also downloadable.
 
 ## Files
