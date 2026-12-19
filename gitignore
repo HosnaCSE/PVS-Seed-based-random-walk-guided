@@ -1,0 +1,11 @@
+# BCP 3D volumes must never be committed (only the 2D slices in input/Month/<case>/2d/ are public)
+input/Month/*/*.nii
+input/Month/*/*.nii.gz
+
+# outputs (re-created by running the code)
+results/
+
+# Python / Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
