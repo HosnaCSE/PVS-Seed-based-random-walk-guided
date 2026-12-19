@@ -1,0 +1,25 @@
+{
+  "case": "24mon",
+  "slice": 147,
+  "slice_axis": "2nd dimension [:, slice, :]",
+  "volume_shape": [
+    300,
+    320,
+    208
+  ],
+  "voxel_mm": [
+    0.8000001907348633,
+    0.8000004887580872,
+    0.8000004291534424
+  ],
+  "source": "BCP T2; 3D pipeline results on this slice saved as Ref3D_*",
+  "ref3d_voxels_on_slice": {
+    "BG_corrected": 837,
+    "Frangi": 15,
+    "RandomSeed_step1": 6,
+    "RandomSeed_step2": 6,
+    "RandomSeed_step3": 7,
+    "S3_rules": 41,
+    "S3_final": 43
+  }
+}
